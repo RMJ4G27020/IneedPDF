@@ -28,3 +28,15 @@ fn test_translator_switch_language() {
     t.set_language(Language::EsEs);
     assert_eq!(t.get("toolbar-zoom-in"), "Acercar");
 }
+
+#[test]
+fn test_translator_get_with_args_interpolates_variables() {
+    use fluent_bundle::FluentArgs;
+    let t = Translator::new(Language::EnUs);
+    let mut args = FluentArgs::new();
+    args.set("current", 3u64);
+    args.set("total", 10u64);
+    let result = t.get_with_args("viewer-page-of", Some(&args));
+    assert!(result.contains("3"), "debe contener el número de página actual: {result}");
+    assert!(result.contains("10"), "debe contener el total de páginas: {result}");
+}

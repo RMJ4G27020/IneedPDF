@@ -64,7 +64,13 @@ impl Translator {
             None => return key.to_string(),
         };
         let mut errors = vec![];
-        self.bundle.format_pattern(pattern, args, &mut errors).to_string()
+        let result = self.bundle.format_pattern(pattern, args, &mut errors).to_string();
+        debug_assert!(
+            errors.is_empty(),
+            "Errores de formateo Fluent para key (verifica que las variables FluentArgs coinciden con el .ftl): {:?}",
+            errors
+        );
+        result
     }
 }
 
