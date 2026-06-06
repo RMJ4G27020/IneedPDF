@@ -71,11 +71,20 @@ impl PdfEditorApp {
             }
         }
     }
+    fn collect_ocr_if_ready(&mut self) {
+        if let Some(result) = self.state.poll_ocr_result() {
+            if let Some(idx) = self.state.active_doc {
+                let text = result.unwrap_or_else(|| String::new());
+                self.state.documents[idx].ocr_text = Some(text);
+            }
+        }
+    }
 }
 
 impl eframe::App for PdfEditorApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.upload_texture_if_ready(ctx);
+        self.collect_ocr_if_ready();
 
         let toolbar_action = egui::TopBottomPanel::top("toolbar")
             .show(ctx, |ui| draw_toolbar(ui, &self.state))
@@ -140,12 +149,12 @@ impl eframe::App for PdfEditorApp {
                 }
             }
             ToolbarAction::RunOcr => {
-                // Placeholder — implementación completa en Task 3
                 if let Some(idx) = doc_idx {
-                    log::info!("OCR solicitado para documento {idx}");
-                    self.state.ocr_running = true;
-                    // El hilo OCR real se implementa en Task 3
-                    self.state.ocr_running = false; // reset inmediato por ahora
+                    let doc = &self.state.documents[idx];
+                    let path = doc.path.to_string_lossy().to_string();
+                    let page = doc.current_page;
+                    let zoom = self.state.zoom;
+                    self.state.start_ocr(path, page, zoom);
                 }
             }
             ToolbarAction::None => {}
@@ -153,6 +162,10 @@ impl eframe::App for PdfEditorApp {
 
         if self.state.pending_request.is_some() {
             ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        }
+
+        if self.state.ocr_running {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
     }
 }

@@ -1,6 +1,8 @@
 mod app;
 mod config;
 mod error;
+mod i18n;
+mod ocr;
 mod pdf;
 mod state;
 mod ui;

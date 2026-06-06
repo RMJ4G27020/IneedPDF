@@ -2,6 +2,7 @@ use crate::pdf::worker::{RenderRequest, RenderResult, RenderWorker};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{self, Receiver, TryRecvError};
 
 static REQUEST_COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -20,6 +21,7 @@ pub struct AppState {
     pub texture_cache: HashMap<(usize, u16), egui::TextureHandle>,
     pub pending_request: Option<u64>,
     pub ocr_running: bool,
+    pub ocr_rx: Option<Receiver<Option<String>>>,
 }
 
 impl AppState {
@@ -32,6 +34,7 @@ impl AppState {
             texture_cache: HashMap::new(),
             pending_request: None,
             ocr_running: false,
+            ocr_rx: None,
         }
     }
 
@@ -61,6 +64,54 @@ impl AppState {
                 request_id,
             })
             .ok();
+    }
+
+    pub fn start_ocr(&mut self, path: String, page: u16, zoom: f32) {
+        let (tx, rx) = mpsc::channel();
+        self.ocr_rx = Some(rx);
+        self.ocr_running = true;
+
+        std::thread::spawn(move || {
+            use crate::ocr::engine::OcrEngine;
+            use crate::pdf::{document::PdfFile, renderer::PageRenderer};
+
+            let result: Option<String> = (|| {
+                let doc = PdfFile::open(&path).ok()?;
+                let renderer = PageRenderer::new();
+                let bitmap = renderer.render_page(&doc, page, zoom).ok()?;
+
+                let img = image::RgbaImage::from_raw(bitmap.width, bitmap.height, bitmap.data)?;
+                let mut png_bytes: Vec<u8> = Vec::new();
+                image::DynamicImage::ImageRgba8(img)
+                    .write_to(
+                        &mut std::io::Cursor::new(&mut png_bytes),
+                        image::ImageFormat::Png,
+                    )
+                    .ok()?;
+
+                let engine = OcrEngine::new("eng");
+                engine.ocr_image_bytes(&png_bytes).ok()
+            })();
+
+            tx.send(result).ok();
+        });
+    }
+
+    pub fn poll_ocr_result(&mut self) -> Option<Option<String>> {
+        let rx = self.ocr_rx.as_ref()?;
+        match rx.try_recv() {
+            Ok(result) => {
+                self.ocr_running = false;
+                self.ocr_rx = None;
+                Some(result)
+            }
+            Err(TryRecvError::Empty) => None,
+            Err(TryRecvError::Disconnected) => {
+                self.ocr_running = false;
+                self.ocr_rx = None;
+                Some(None)
+            }
+        }
     }
 
     pub fn poll_render_result(&mut self) -> Option<RenderResult> {
