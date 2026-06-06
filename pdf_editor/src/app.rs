@@ -139,6 +139,15 @@ impl eframe::App for PdfEditorApp {
                     ctx.request_repaint();
                 }
             }
+            ToolbarAction::RunOcr => {
+                // Placeholder — implementación completa en Task 3
+                if let Some(idx) = doc_idx {
+                    log::info!("OCR solicitado para documento {idx}");
+                    self.state.ocr_running = true;
+                    // El hilo OCR real se implementa en Task 3
+                    self.state.ocr_running = false; // reset inmediato por ahora
+                }
+            }
             ToolbarAction::None => {}
         }
 

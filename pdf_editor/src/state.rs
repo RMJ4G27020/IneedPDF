@@ -9,6 +9,7 @@ pub struct OpenDocument {
     pub path: PathBuf,
     pub page_count: u16,
     pub current_page: u16,
+    pub ocr_text: Option<String>,
 }
 
 pub struct AppState {
@@ -18,6 +19,7 @@ pub struct AppState {
     pub worker: RenderWorker,
     pub texture_cache: HashMap<(usize, u16), egui::TextureHandle>,
     pub pending_request: Option<u64>,
+    pub ocr_running: bool,
 }
 
 impl AppState {
@@ -29,6 +31,7 @@ impl AppState {
             worker: RenderWorker::spawn(),
             texture_cache: HashMap::new(),
             pending_request: None,
+            ocr_running: false,
         }
     }
 
@@ -37,6 +40,7 @@ impl AppState {
             path,
             page_count,
             current_page: 0,
+            ocr_text: None,
         });
         let idx = self.documents.len() - 1;
         self.active_doc = Some(idx);

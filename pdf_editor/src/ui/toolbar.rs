@@ -7,6 +7,7 @@ pub enum ToolbarAction {
     ZoomReset,
     PrevPage,
     NextPage,
+    RunOcr,
     None,
 }
 
@@ -49,6 +50,15 @@ pub fn draw_toolbar(ui: &mut egui::Ui, state: &AppState) -> ToolbarAction {
 
         if ui.button("▶").clicked() {
             action = ToolbarAction::NextPage;
+        }
+
+        ui.separator();
+        let ocr_label = if state.ocr_running { "⏳ OCR..." } else { "📝 OCR" };
+        if ui
+            .add_enabled(!state.ocr_running, egui::Button::new(ocr_label))
+            .clicked()
+        {
+            action = ToolbarAction::RunOcr;
         }
     });
 
