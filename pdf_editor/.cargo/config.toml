@@ -1,0 +1,3 @@
+[env]
+# pdfium no es thread-safe para múltiples instancias de documento simultáneas
+RUST_TEST_THREADS = "1"
