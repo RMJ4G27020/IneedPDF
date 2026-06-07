@@ -1,3 +1,4 @@
+use crate::i18n::{Language, Translator};
 use crate::pdf::worker::{RenderRequest, RenderResult, RenderWorker};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -22,6 +23,7 @@ pub struct AppState {
     pub pending_request: Option<u64>,
     pub ocr_running: bool,
     pub ocr_rx: Option<Receiver<Option<String>>>,
+    pub translator: Translator,
 }
 
 impl AppState {
@@ -35,6 +37,7 @@ impl AppState {
             pending_request: None,
             ocr_running: false,
             ocr_rx: None,
+            translator: Translator::new(Language::EsEs),
         }
     }
 

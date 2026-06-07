@@ -23,10 +23,9 @@ impl PdfEditorApp {
         } else {
             cc.egui_ctx.set_visuals(egui::Visuals::light());
         }
-        Self {
-            state: AppState::new(),
-            config,
-        }
+        let mut state = AppState::new();
+        state.translator.set_language(config.default_lang);
+        Self { state, config }
     }
 
     fn handle_open_file(&mut self, ctx: &egui::Context) {
@@ -156,6 +155,11 @@ impl eframe::App for PdfEditorApp {
                     let zoom = self.state.zoom;
                     self.state.start_ocr(path, page, zoom);
                 }
+            }
+            ToolbarAction::ChangeLanguage(lang) => {
+                self.state.translator.set_language(lang);
+                self.config.default_lang = lang;
+                self.config.save();
             }
             ToolbarAction::None => {}
         }

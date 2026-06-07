@@ -1,3 +1,4 @@
+use crate::i18n::Language;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -6,7 +7,11 @@ pub struct AppConfig {
     pub recent_files: Vec<PathBuf>,
     pub default_zoom: f32,
     pub theme_dark: bool,
+    #[serde(default = "default_lang_es")]
+    pub default_lang: Language,
 }
+
+fn default_lang_es() -> Language { Language::EsEs }
 
 impl Default for AppConfig {
     fn default() -> Self {
@@ -14,6 +19,7 @@ impl Default for AppConfig {
             recent_files: Vec::new(),
             default_zoom: 1.0,
             theme_dark: true,
+            default_lang: Language::EsEs,
         }
     }
 }

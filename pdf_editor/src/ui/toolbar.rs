@@ -1,3 +1,4 @@
+use crate::i18n::Language;
 use crate::state::AppState;
 
 pub enum ToolbarAction {
@@ -8,58 +9,74 @@ pub enum ToolbarAction {
     PrevPage,
     NextPage,
     RunOcr,
+    ChangeLanguage(Language),
     None,
 }
 
 pub fn draw_toolbar(ui: &mut egui::Ui, state: &AppState) -> ToolbarAction {
     let mut action = ToolbarAction::None;
+    let t = &state.translator;
 
     egui::menu::bar(ui, |ui| {
-        if ui.button("📂 Abrir").clicked() {
+        if ui.button(format!("📂 {}", t.get("toolbar-open"))).clicked() {
             action = ToolbarAction::OpenFile;
         }
 
         ui.separator();
 
-        if ui.button("🔍−").clicked() {
+        if ui.button(t.get("toolbar-zoom-out")).clicked() {
             action = ToolbarAction::ZoomOut;
         }
         ui.label(format!("{:.0}%", state.zoom * 100.0));
-        if ui.button("🔍+").clicked() {
+        if ui.button(t.get("toolbar-zoom-in")).clicked() {
             action = ToolbarAction::ZoomIn;
         }
-        if ui.button("1:1").clicked() {
+        if ui.button(t.get("toolbar-zoom-reset")).clicked() {
             action = ToolbarAction::ZoomReset;
         }
 
         ui.separator();
 
-        if ui.button("◀").clicked() {
+        if ui.button(t.get("toolbar-prev-page")).clicked() {
             action = ToolbarAction::PrevPage;
         }
 
         if let Some(doc_idx) = state.active_doc {
             if let Some(doc) = state.documents.get(doc_idx) {
-                ui.label(format!(
-                    "Página {} / {}",
-                    doc.current_page + 1,
-                    doc.page_count
-                ));
+                ui.label(format!("Pág. {} / {}", doc.current_page + 1, doc.page_count));
             }
         }
 
-        if ui.button("▶").clicked() {
+        if ui.button(t.get("toolbar-next-page")).clicked() {
             action = ToolbarAction::NextPage;
         }
 
         ui.separator();
-        let ocr_label = if state.ocr_running { "⏳ OCR..." } else { "📝 OCR" };
+        let ocr_label = if state.ocr_running {
+            "⏳ OCR...".to_string()
+        } else {
+            format!("📝 {}", t.get("toolbar-ocr"))
+        };
         if ui
-            .add_enabled(!state.ocr_running, egui::Button::new(ocr_label))
+            .add_enabled(!state.ocr_running, egui::Button::new(&ocr_label))
             .clicked()
         {
             action = ToolbarAction::RunOcr;
         }
+
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let current = state.translator.current_language();
+            egui::ComboBox::from_id_salt("lang_selector")
+                .selected_text(current.display_name())
+                .show_ui(ui, |ui| {
+                    if ui.selectable_label(current == Language::EsEs, "Español").clicked() {
+                        action = ToolbarAction::ChangeLanguage(Language::EsEs);
+                    }
+                    if ui.selectable_label(current == Language::EnUs, "English").clicked() {
+                        action = ToolbarAction::ChangeLanguage(Language::EnUs);
+                    }
+                });
+        });
     });
 
     action
