@@ -1,5 +1,6 @@
 use crate::i18n::Language;
 use crate::state::AppState;
+use fluent_bundle::FluentArgs;
 
 pub enum ToolbarAction {
     OpenFile,
@@ -43,7 +44,10 @@ pub fn draw_toolbar(ui: &mut egui::Ui, state: &AppState) -> ToolbarAction {
 
         if let Some(doc_idx) = state.active_doc {
             if let Some(doc) = state.documents.get(doc_idx) {
-                ui.label(format!("Pág. {} / {}", doc.current_page + 1, doc.page_count));
+                let mut page_args = FluentArgs::new();
+                page_args.set("current", (doc.current_page + 1) as u64);
+                page_args.set("total", doc.page_count as u64);
+                ui.label(t.get_with_args("viewer-page-of", Some(&page_args)));
             }
         }
 
