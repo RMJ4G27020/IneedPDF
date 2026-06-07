@@ -126,6 +126,8 @@ impl AppState {
         if doc_idx >= self.documents.len() {
             return;
         }
+        // Capture before removal: OCR always runs on the active document.
+        let is_active = self.active_doc == Some(doc_idx);
         self.documents.remove(doc_idx);
         // Limpiar texturas del documento cerrado y reindexar las posteriores
         let new_cache: std::collections::HashMap<(usize, u16), egui::TextureHandle> = self
@@ -148,9 +150,11 @@ impl AppState {
             Some(doc_idx.min(self.documents.len() - 1))
         };
 
-        // Cancelar OCR si estaba corriendo
-        self.ocr_rx = None;
-        self.ocr_running = false;
+        // Cancelar OCR solo si se cerró el documento activo (el único que puede tener OCR en curso)
+        if is_active {
+            self.ocr_rx = None;
+            self.ocr_running = false;
+        }
     }
 
     /// Activa el documento en `doc_idx`.
