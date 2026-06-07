@@ -111,11 +111,13 @@ pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) {
                 .min(available.y / img_size.y)
                 .min(1.0);
             let display_size = img_size * scale;
-            let image_rect = ui.max_rect(); // approximation for overlay bounds
+            let mut image_response: Option<egui::Response> = None;
             ui.centered_and_justified(|ui| {
-                ui.image((texture.id(), display_size));
+                image_response = Some(ui.image((texture.id(), display_size)));
             });
-            draw_annotation_overlays(ui, state, doc_idx, doc.current_page, image_rect);
+            if let Some(resp) = image_response {
+                draw_annotation_overlays(ui, state, doc_idx, doc.current_page, resp.rect);
+            }
         } else {
             ui.centered_and_justified(|ui| {
                 ui.spinner();

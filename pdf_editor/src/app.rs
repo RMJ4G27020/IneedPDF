@@ -171,8 +171,13 @@ impl eframe::App for PdfEditorApp {
 
             // Capturar clicks para añadir anotaciones
             if self.state.annotation_mode {
-                if let Some(pos) = ctx.input(|i| i.pointer.press_origin()) {
-                    if ctx.input(|i| i.pointer.any_click()) {
+                let (clicked, pos) = ctx.input(|i| {
+                    let clicked = i.pointer.button_clicked(egui::PointerButton::Primary);
+                    let pos = i.pointer.interact_pos();
+                    (clicked, pos)
+                });
+                if clicked {
+                    if let Some(pos) = pos {
                         let rect = ui.max_rect();
                         let nx = ((pos.x - rect.min.x) / rect.width()).clamp(0.0, 1.0);
                         let ny = ((pos.y - rect.min.y) / rect.height()).clamp(0.0, 1.0);
