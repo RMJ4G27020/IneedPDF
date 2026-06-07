@@ -179,7 +179,7 @@ impl eframe::App for PdfEditorApp {
         }
 
         egui::CentralPanel::default().show(ctx, |ui| {
-            draw_viewer(ui, &self.state);
+            let image_rect = draw_viewer(ui, &self.state);
 
             // Capturar clicks para añadir anotaciones
             if self.state.annotation_mode {
@@ -189,20 +189,21 @@ impl eframe::App for PdfEditorApp {
                     (clicked, pos)
                 });
                 if clicked {
-                    if let Some(pos) = pos {
-                        let rect = ui.max_rect();
-                        let nx = ((pos.x - rect.min.x) / rect.width()).clamp(0.0, 1.0);
-                        let ny = ((pos.y - rect.min.y) / rect.height()).clamp(0.0, 1.0);
-                        if let Some(idx) = self.state.active_doc {
-                            let page = self.state.documents[idx].current_page;
-                            self.state.annotations.add(
-                                idx,
-                                page,
-                                crate::annotation::model::Annotation::Highlight {
-                                    rect: [(nx - 0.05).max(0.0), (ny - 0.01).max(0.0), 0.10, 0.02],
-                                    color: [255, 255, 0, 100],
-                                },
-                            );
+                    if let (Some(pos), Some(rect)) = (pos, image_rect) {
+                        if rect.contains(pos) {
+                            let nx = (pos.x - rect.min.x) / rect.width();
+                            let ny = (pos.y - rect.min.y) / rect.height();
+                            if let Some(idx) = self.state.active_doc {
+                                let page = self.state.documents[idx].current_page;
+                                self.state.annotations.add(
+                                    idx,
+                                    page,
+                                    crate::annotation::model::Annotation::Highlight {
+                                        rect: [(nx - 0.05).max(0.0), (ny - 0.01).max(0.0), 0.10, 0.02],
+                                        color: [255, 255, 0, 100],
+                                    },
+                                );
+                            }
                         }
                     }
                 }

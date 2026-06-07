@@ -39,12 +39,13 @@ fn draw_annotation_overlays(ui: &egui::Ui, state: &AppState, doc_idx: usize, pag
     }
 }
 
-pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) {
+/// Returns the image rect of the rendered PDF page (normal view only), for annotation hit-testing.
+pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) -> Option<egui::Rect> {
     let Some(doc_idx) = state.active_doc else {
         ui.centered_and_justified(|ui| {
             ui.label("Abre un PDF con el botón 📂 Abrir");
         });
-        return;
+        return None;
     };
 
     let doc = &state.documents[doc_idx];
@@ -82,6 +83,7 @@ pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) {
                 }
             });
         });
+        None
     } else if state.ocr_running {
         // OCR en progreso — mostrar página con spinner superpuesto
         if let Some(texture) = state.texture_cache.get(&cache_key) {
@@ -102,6 +104,7 @@ pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) {
                 ui.label("Ejecutando OCR...");
             });
         }
+        None
     } else {
         // Vista normal
         if let Some(texture) = state.texture_cache.get(&cache_key) {
@@ -117,12 +120,15 @@ pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) {
             });
             if let Some(resp) = image_response {
                 draw_annotation_overlays(ui, state, doc_idx, doc.current_page, resp.rect);
+                return Some(resp.rect);
             }
+            None
         } else {
             ui.centered_and_justified(|ui| {
                 ui.spinner();
                 ui.label("Renderizando...");
             });
+            None
         }
     }
 }
