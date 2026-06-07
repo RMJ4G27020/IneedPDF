@@ -48,12 +48,12 @@ impl TextExtractor {
         let mut start = 0;
         while let Some(pos) = lower_text[start..].find(&lower_query) {
             let abs_pos = start + pos;
-            let matched = &full_text[abs_pos..abs_pos + query.len()];
+            let matched = &lower_text[abs_pos..abs_pos + lower_query.len()];
             results.push(TextMatch {
                 text: matched.to_string(),
                 rect: [0.0, 0.0, 0.0, 0.0],
             });
-            start = abs_pos + query.len();
+            start = abs_pos + lower_query.len();
         }
         Ok(results)
     }
