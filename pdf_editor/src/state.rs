@@ -121,6 +121,9 @@ impl AppState {
     pub fn navigate_to(&mut self, doc_idx: usize, page: u16) {
         if let Some(doc) = self.documents.get_mut(doc_idx) {
             doc.current_page = page.min(doc.page_count.saturating_sub(1));
+            // Cancelar OCR pendiente para evitar que el resultado se asigne a la página incorrecta
+            self.ocr_rx = None;
+            self.ocr_running = false;
         }
     }
 }
