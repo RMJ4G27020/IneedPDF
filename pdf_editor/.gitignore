@@ -3,3 +3,4 @@ pdfium/
 *.dll
 *.so
 *.dylib
+installer/output/
