@@ -48,6 +48,11 @@ fluent-syntax = "0.11"
 unic-langid = { version = "0.9", features = ["macros"] }
 
 [dev-dependencies]
+divan = "0.1"
+
+[[bench]]
+name = "render_bench"
+harness = false
 
 [profile.release]
 opt-level = 3
