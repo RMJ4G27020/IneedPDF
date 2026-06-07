@@ -30,3 +30,6 @@ search-placeholder = Buscar en documento...
 search-results = { $count } resultados
 search-no-results = Sin resultados
 search-close = Cerrar
+
+# Annotations
+toolbar-annotate = Anotar

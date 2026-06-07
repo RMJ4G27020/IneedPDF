@@ -11,6 +11,7 @@ pub enum ToolbarAction {
     NextPage,
     RunOcr,
     SearchToggle,
+    AnnotationToggle,
     ChangeLanguage(Language),
     None,
 }
@@ -59,6 +60,16 @@ pub fn draw_toolbar(ui: &mut egui::Ui, state: &AppState) -> ToolbarAction {
         ui.separator();
         if ui.button(format!("🔍 {}", t.get("toolbar-search"))).clicked() {
             action = ToolbarAction::SearchToggle;
+        }
+
+        ui.separator();
+        let annotate_label = if state.annotation_mode {
+            format!("✏️ {} ●", t.get("toolbar-annotate"))
+        } else {
+            format!("✏️ {}", t.get("toolbar-annotate"))
+        };
+        if ui.button(&annotate_label).clicked() {
+            action = ToolbarAction::AnnotationToggle;
         }
 
         ui.separator();

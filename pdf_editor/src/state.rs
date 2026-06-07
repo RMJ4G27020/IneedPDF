@@ -1,3 +1,4 @@
+use crate::annotation::model::AnnotationStore;
 use crate::i18n::{Language, Translator};
 use crate::pdf::worker::{RenderRequest, RenderResult, RenderWorker};
 use std::collections::HashMap;
@@ -27,6 +28,8 @@ pub struct AppState {
     pub search_visible: bool,
     pub search_query: String,
     pub search_result_count: usize,
+    pub annotations: AnnotationStore,
+    pub annotation_mode: bool,
 }
 
 impl AppState {
@@ -44,6 +47,8 @@ impl AppState {
             search_visible: false,
             search_query: String::new(),
             search_result_count: 0,
+            annotations: AnnotationStore::new(),
+            annotation_mode: false,
         }
     }
 
@@ -150,6 +155,7 @@ impl AppState {
             .collect();
         self.texture_cache = new_cache;
 
+        self.annotations.clear_doc(doc_idx);
         self.active_doc = if self.documents.is_empty() {
             None
         } else {

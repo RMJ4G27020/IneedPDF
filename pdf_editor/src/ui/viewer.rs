@@ -1,4 +1,43 @@
+use crate::annotation::model::Annotation;
 use crate::state::AppState;
+
+fn draw_annotation_overlays(ui: &egui::Ui, state: &AppState, doc_idx: usize, page: u16, image_rect: egui::Rect) {
+    let annotations = state.annotations.get(doc_idx, page);
+    if annotations.is_empty() {
+        return;
+    }
+    let painter = ui.painter();
+    for ann in annotations {
+        match ann {
+            Annotation::Highlight { rect, color } => {
+                let x = image_rect.min.x + rect[0] * image_rect.width();
+                let y = image_rect.min.y + rect[1] * image_rect.height();
+                let w = rect[2] * image_rect.width();
+                let h = rect[3] * image_rect.height();
+                let ann_rect = egui::Rect::from_min_size(
+                    egui::pos2(x, y),
+                    egui::vec2(w, h),
+                );
+                let c = egui::Color32::from_rgba_unmultiplied(color[0], color[1], color[2], color[3]);
+                painter.rect_filled(ann_rect, 2.0, c);
+            }
+            Annotation::Note { pos, text } => {
+                let x = image_rect.min.x + pos[0] * image_rect.width();
+                let y = image_rect.min.y + pos[1] * image_rect.height();
+                let center = egui::pos2(x, y);
+                let c = egui::Color32::from_rgba_unmultiplied(255, 200, 0, 200);
+                painter.circle_filled(center, 8.0, c);
+                painter.text(
+                    center + egui::vec2(10.0, -10.0),
+                    egui::Align2::LEFT_TOP,
+                    text,
+                    egui::FontId::proportional(12.0),
+                    egui::Color32::BLACK,
+                );
+            }
+        }
+    }
+}
 
 pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) {
     let Some(doc_idx) = state.active_doc else {
@@ -71,9 +110,12 @@ pub fn draw_viewer(ui: &mut egui::Ui, state: &AppState) {
             let scale = (available.x / img_size.x)
                 .min(available.y / img_size.y)
                 .min(1.0);
+            let display_size = img_size * scale;
+            let image_rect = ui.max_rect(); // approximation for overlay bounds
             ui.centered_and_justified(|ui| {
-                ui.image((texture.id(), img_size * scale));
+                ui.image((texture.id(), display_size));
             });
+            draw_annotation_overlays(ui, state, doc_idx, doc.current_page, image_rect);
         } else {
             ui.centered_and_justified(|ui| {
                 ui.spinner();
