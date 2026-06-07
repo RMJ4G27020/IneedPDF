@@ -2,7 +2,9 @@ use crate::{
     config::AppConfig,
     pdf::document::PdfFile,
     state::AppState,
+    text::extractor::TextExtractor,
     ui::{
+        search::{draw_search_bar, SearchAction},
         sidebar::draw_sidebar,
         tabs::{draw_tabs, TabAction},
         toolbar::{draw_toolbar, ToolbarAction},
@@ -14,6 +16,7 @@ use eframe::egui;
 pub struct PdfEditorApp {
     state: AppState,
     config: AppConfig,
+    text_extractor: TextExtractor,
 }
 
 impl PdfEditorApp {
@@ -26,7 +29,7 @@ impl PdfEditorApp {
         }
         let mut state = AppState::new();
         state.translator.set_language(config.default_lang);
-        Self { state, config }
+        Self { state, config, text_extractor: TextExtractor::new() }
     }
 
     fn handle_open_file(&mut self, ctx: &egui::Context) {
@@ -71,6 +74,24 @@ impl PdfEditorApp {
             }
         }
     }
+    fn run_search(&mut self) {
+        let Some(idx) = self.state.active_doc else { return };
+        let query = self.state.search_query.clone();
+        if query.is_empty() {
+            self.state.search_result_count = 0;
+            return;
+        }
+        let doc = match crate::pdf::document::PdfFile::open(&self.state.documents[idx].path) {
+            Ok(d) => d,
+            Err(_) => return,
+        };
+        let page = self.state.documents[idx].current_page;
+        match self.text_extractor.search_page(&doc, page, &query) {
+            Ok(results) => self.state.search_result_count = results.len(),
+            Err(_) => self.state.search_result_count = 0,
+        }
+    }
+
     fn collect_ocr_if_ready(&mut self) {
         if let Some(result) = self.state.poll_ocr_result() {
             if let Some(idx) = self.state.active_doc {
@@ -115,6 +136,35 @@ impl eframe::App for PdfEditorApp {
             .min_width(120.0)
             .show(ctx, |ui| draw_sidebar(ui, &self.state))
             .inner;
+
+        // Barra de búsqueda — visible con Ctrl+F o botón toolbar
+        if self.state.search_visible {
+            let search_action = egui::TopBottomPanel::bottom("search_bar")
+                .show(ctx, |ui| draw_search_bar(ui, &self.state))
+                .inner;
+
+            match search_action {
+                SearchAction::QueryChanged(q) => {
+                    self.state.search_query = q;
+                    self.run_search();
+                }
+                SearchAction::Close => {
+                    self.state.search_visible = false;
+                    self.state.search_query.clear();
+                    self.state.search_result_count = 0;
+                }
+                SearchAction::None => {}
+            }
+        }
+
+        // Ctrl+F toggles search bar
+        if ctx.input(|i| i.key_pressed(egui::Key::F) && i.modifiers.ctrl) {
+            self.state.search_visible = !self.state.search_visible;
+            if !self.state.search_visible {
+                self.state.search_query.clear();
+                self.state.search_result_count = 0;
+            }
+        }
 
         egui::CentralPanel::default().show(ctx, |ui| draw_viewer(ui, &self.state));
 
@@ -176,6 +226,13 @@ impl eframe::App for PdfEditorApp {
                     let page = doc.current_page;
                     let zoom = self.state.zoom;
                     self.state.start_ocr(path, page, zoom);
+                }
+            }
+            ToolbarAction::SearchToggle => {
+                self.state.search_visible = !self.state.search_visible;
+                if !self.state.search_visible {
+                    self.state.search_query.clear();
+                    self.state.search_result_count = 0;
                 }
             }
             ToolbarAction::ChangeLanguage(lang) => {

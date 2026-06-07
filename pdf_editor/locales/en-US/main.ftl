@@ -23,3 +23,10 @@ sidebar-page = Page { $num }
 
 # Errors
 error-open-failed = Could not open file: { $reason }
+
+# Search
+toolbar-search = Search
+search-placeholder = Search in document...
+search-results = { $count } results
+search-no-results = No results found
+search-close = Close

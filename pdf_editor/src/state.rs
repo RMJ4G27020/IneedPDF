@@ -24,6 +24,9 @@ pub struct AppState {
     pub ocr_running: bool,
     pub ocr_rx: Option<Receiver<Option<String>>>,
     pub translator: Translator,
+    pub search_visible: bool,
+    pub search_query: String,
+    pub search_result_count: usize,
 }
 
 impl AppState {
@@ -38,6 +41,9 @@ impl AppState {
             ocr_running: false,
             ocr_rx: None,
             translator: Translator::new(Language::EsEs),
+            search_visible: false,
+            search_query: String::new(),
+            search_result_count: 0,
         }
     }
 

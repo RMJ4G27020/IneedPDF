@@ -10,6 +10,7 @@ pub enum ToolbarAction {
     PrevPage,
     NextPage,
     RunOcr,
+    SearchToggle,
     ChangeLanguage(Language),
     None,
 }
@@ -53,6 +54,11 @@ pub fn draw_toolbar(ui: &mut egui::Ui, state: &AppState) -> ToolbarAction {
 
         if ui.button(t.get("toolbar-next-page")).clicked() {
             action = ToolbarAction::NextPage;
+        }
+
+        ui.separator();
+        if ui.button(format!("🔍 {}", t.get("toolbar-search"))).clicked() {
+            action = ToolbarAction::SearchToggle;
         }
 
         ui.separator();

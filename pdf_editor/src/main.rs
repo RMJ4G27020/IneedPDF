@@ -5,6 +5,7 @@ mod i18n;
 mod ocr;
 mod pdf;
 mod state;
+mod text;
 mod ui;
 
 fn main() -> anyhow::Result<()> {
