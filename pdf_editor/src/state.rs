@@ -121,6 +121,45 @@ impl AppState {
         self.worker.receiver().try_recv().ok()
     }
 
+    /// Cierra el documento en `doc_idx` y actualiza `active_doc`.
+    pub fn close_document(&mut self, doc_idx: usize) {
+        if doc_idx >= self.documents.len() {
+            return;
+        }
+        self.documents.remove(doc_idx);
+        // Limpiar texturas del documento cerrado y reindexar las posteriores
+        let new_cache: std::collections::HashMap<(usize, u16), egui::TextureHandle> = self
+            .texture_cache
+            .drain()
+            .filter_map(|((d, p), t)| {
+                if d == doc_idx {
+                    None // descartar texturas del doc cerrado
+                } else {
+                    let new_d = if d > doc_idx { d - 1 } else { d };
+                    Some(((new_d, p), t))
+                }
+            })
+            .collect();
+        self.texture_cache = new_cache;
+
+        self.active_doc = if self.documents.is_empty() {
+            None
+        } else {
+            Some(doc_idx.min(self.documents.len() - 1))
+        };
+
+        // Cancelar OCR si estaba corriendo
+        self.ocr_rx = None;
+        self.ocr_running = false;
+    }
+
+    /// Activa el documento en `doc_idx`.
+    pub fn switch_to(&mut self, doc_idx: usize) {
+        if doc_idx < self.documents.len() {
+            self.active_doc = Some(doc_idx);
+        }
+    }
+
     pub fn navigate_to(&mut self, doc_idx: usize, page: u16) {
         if let Some(doc) = self.documents.get_mut(doc_idx) {
             doc.current_page = page.min(doc.page_count.saturating_sub(1));

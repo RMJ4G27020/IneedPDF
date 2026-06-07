@@ -4,6 +4,7 @@ use crate::{
     state::AppState,
     ui::{
         sidebar::draw_sidebar,
+        tabs::{draw_tabs, TabAction},
         toolbar::{draw_toolbar, ToolbarAction},
         viewer::draw_viewer,
     },
@@ -88,6 +89,27 @@ impl eframe::App for PdfEditorApp {
         let toolbar_action = egui::TopBottomPanel::top("toolbar")
             .show(ctx, |ui| draw_toolbar(ui, &self.state))
             .inner;
+
+        // Barra de pestañas (bajo el toolbar, sobre el sidebar+viewer)
+        let tab_action = egui::TopBottomPanel::top("tabs")
+            .show(ctx, |ui| draw_tabs(ui, &self.state))
+            .inner;
+
+        match tab_action {
+            TabAction::SwitchTo(idx) => {
+                self.state.switch_to(idx);
+                self.state.request_render(idx);
+                ctx.request_repaint();
+            }
+            TabAction::Close(idx) => {
+                self.state.close_document(idx);
+                if let Some(active) = self.state.active_doc {
+                    self.state.request_render(active);
+                }
+                ctx.request_repaint();
+            }
+            TabAction::None => {}
+        }
 
         let sidebar_page = egui::SidePanel::left("sidebar")
             .min_width(120.0)
