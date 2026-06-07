@@ -164,7 +164,7 @@ impl eframe::App for PdfEditorApp {
         }
 
         // Escape exits fullscreen
-        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) && self.state.is_fullscreen {
+        if self.state.is_fullscreen && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.state.is_fullscreen = false;
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
         }
