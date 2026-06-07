@@ -30,6 +30,7 @@ pub struct AppState {
     pub search_result_count: usize,
     pub annotations: AnnotationStore,
     pub annotation_mode: bool,
+    pub is_fullscreen: bool,
 }
 
 impl AppState {
@@ -49,6 +50,7 @@ impl AppState {
             search_result_count: 0,
             annotations: AnnotationStore::new(),
             annotation_mode: false,
+            is_fullscreen: false,
         }
     }
 

@@ -33,3 +33,7 @@ search-close = Close
 
 # Annotations
 toolbar-annotate = Annotate
+
+# Fullscreen
+toolbar-fullscreen = Full Screen
+toolbar-exit-fullscreen = Exit Full Screen

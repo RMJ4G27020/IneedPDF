@@ -157,6 +157,18 @@ impl eframe::App for PdfEditorApp {
             }
         }
 
+        // F11 toggles fullscreen
+        if ctx.input(|i| i.key_pressed(egui::Key::F11)) {
+            self.state.is_fullscreen = !self.state.is_fullscreen;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.state.is_fullscreen));
+        }
+
+        // Escape exits fullscreen
+        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) && self.state.is_fullscreen {
+            self.state.is_fullscreen = false;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
+        }
+
         // Ctrl+F toggles search bar
         if ctx.input(|i| i.key_pressed(egui::Key::F) && i.modifiers.ctrl) {
             self.state.search_visible = !self.state.search_visible;
@@ -266,6 +278,10 @@ impl eframe::App for PdfEditorApp {
             }
             ToolbarAction::AnnotationToggle => {
                 self.state.annotation_mode = !self.state.annotation_mode;
+            }
+            ToolbarAction::FullscreenToggle => {
+                self.state.is_fullscreen = !self.state.is_fullscreen;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.state.is_fullscreen));
             }
             ToolbarAction::ChangeLanguage(lang) => {
                 self.state.translator.set_language(lang);

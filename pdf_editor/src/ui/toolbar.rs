@@ -12,6 +12,7 @@ pub enum ToolbarAction {
     RunOcr,
     SearchToggle,
     AnnotationToggle,
+    FullscreenToggle,
     ChangeLanguage(Language),
     None,
 }
@@ -97,6 +98,16 @@ pub fn draw_toolbar(ui: &mut egui::Ui, state: &AppState) -> ToolbarAction {
                         action = ToolbarAction::ChangeLanguage(Language::EnUs);
                     }
                 });
+
+            // Fullscreen button (to the left of the ComboBox)
+            let fs_key = if state.is_fullscreen {
+                "toolbar-exit-fullscreen"
+            } else {
+                "toolbar-fullscreen"
+            };
+            if ui.button(format!("⛶ {}", t.get(fs_key))).clicked() {
+                action = ToolbarAction::FullscreenToggle;
+            }
         });
     });
 
